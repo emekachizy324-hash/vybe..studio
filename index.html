@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>VYBE — Feel the Energy</title>
+  <meta name="description"
+    content="VYBE — The most electric short-video social platform. Share your vibe with the world." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Bebas+Neue&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#ff0050" />
+</head>
+
+<body>
+
+  <!-- ════════════════════════════════════════
+     SPLASH SCREEN
+════════════════════════════════════════ -->
+  <div id="splash-screen">
+    <canvas id="splash-canvas"></canvas>
+    <div class="splash-content">
+      <div class="splash-logo">VYBE</div>
+      <div class="splash-tagline">Feel the Energy</div>
+      <div class="splash-loader">
+        <div class="loader-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+     AUTH SCREEN
+════════════════════════════════════════ -->
+  <div id="auth-screen" class="hidden">
+    <canvas id="auth-canvas"></canvas>
+    <div class="auth-container">
+      <div class="auth-logo-wrap">
+        <h1 class="auth-logo">VYBE</h1>
+        <p class="auth-subtitle">Where creativity meets the world</p>
+      </div>
+      <div class="auth-card">
+        <!-- Tabs -->
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Log In</button>
+          <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Sign Up</button>
+        </div>
+
+        <!-- Login -->
+        <div id="form-login" class="auth-form active">
+          <div class="field-group">
+            <div class="field-wrap">
+              <i class="fas fa-user field-icon"></i>
+              <input type="text" class="field-input" placeholder="Username or email" id="login-user" />
+            </div>
+          </div>
+          <div class="field-group">
+            <div class="field-wrap">
+              <i class="fas fa-lock field-icon"></i>
+              <input type="password" class="field-input" placeholder="Password" id="login-pass" />
+              <button class="toggle-pass" onclick="togglePass('login-pass',this)"><i class="fas fa-eye"></i></button>
+            </div>
+          </div>
+          <div class="form-meta">
+            <label class="remember-label"><input type="checkbox" /> Remember me</label>
+            <a href="#" class="link-text">Forgot password?</a>
+          </div>
+          <button class="btn-primary" id="login-btn" onclick="handleLogin()"><span>Log In</span><i
+              class="fas fa-arrow-right"></i></button>
+          <div class="auth-divider"><span>or</span></div>
+          <div class="social-row">
+            <button class="social-btn" onclick="quickLogin()"><i class="fab fa-google"></i> Google</button>
+            <button class="social-btn" onclick="quickLogin()"><i class="fab fa-apple"></i> Apple</button>
+          </div>
+        </div>
+
+        <!-- Signup -->
+        <div id="form-signup" class="auth-form">
+          <div class="field-group">
+            <div class="field-wrap">
+              <i class="fas fa-id-card field-icon"></i>
+              <input type="text" class="field-input" placeholder="Display name" id="signup-name" />
+            </div>
+          </div>
+          <div class="field-group">
+            <div class="field-wrap">
+              <span class="field-prefix">@</span>
+              <input type="text" class="field-input prefix-pad" placeholder="username" id="signup-username"
+                oninput="checkUsername(this)" />
+            </div>
+          </div>
+          <div class="field-group">
+            <div class="field-wrap">
+              <i class="fas fa-envelope field-icon"></i>
+              <input type="email" class="field-input" placeholder="Email address" id="signup-email" />
+            </div>
+          </div>
+          <div class="field-group">
+            <div class="field-wrap">
+              <i class="fas fa-lock field-icon"></i>
+              <input type="password" class="field-input" placeholder="Create password" id="signup-pass"
+                oninput="checkStrength(this)" />
+              <button class="toggle-pass" onclick="togglePass('signup-pass',this)"><i class="fas fa-eye"></i></button>
+            </div>
+            <div class="strength-row">
+              <div class="str-bars">
+                <div class="str-bar" id="b1"></div>
+                <div class="str-bar" id="b2"></div>
+                <div class="str-bar" id="b3"></div>
+                <div class="str-bar" id="b4"></div>
+              </div>
+              <span id="str-label"></span>
+            </div>
+          </div>
+          <button class="btn-primary" id="signup-btn" onclick="handleSignup()"><span>Create Account</span><i
+              class="fas fa-bolt"></i></button>
+          <p class="terms-txt">By signing up, you agree to our <a href="#">Terms</a> & <a href="#">Privacy</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+     MAIN APP
+════════════════════════════════════════ -->
+  <div id="main-app" class="hidden">
+
+    <!-- Header -->
+    <header class="app-header" id="app-header">
+      <div class="header-tabs">
+        <button class="h-tab" onclick="switchFeed('following')">Following</button>
+        <button class="h-tab active" onclick="switchFeed('foryou')">For You</button>
+        <button class="h-tab" onclick="switchFeed('live')"><span class="live-dot"></span> LIVE</button>
+      </div>
+      <button class="hdr-icon-btn" onclick="openSearch()"><i class="fas fa-search"></i></button>
+    </header>
+
+    <!-- Feed -->
+    <!-- Feed -->
+    <div class="feed-wrap" id="feed-wrap"></div>
+
+    <!-- ═══════════ LEFT SIDEBAR ═══════════ -->
+    <nav class="app-sidebar" id="app-sidebar">
+      <!-- Logo -->
+      <div class="sb-logo" onclick="goPage('home')">
+        <div class="sb-logo-icon">V</div>
+        <span class="sb-logo-text">VYBE</span>
+      </div>
+
+      <!-- Compose button -->
+      <button class="sb-compose-btn" onclick="openCompose()">
+        <i class="fas fa-pen"></i>
+        <span class="sb-label">New Post</span>
+      </button>
+
+      <div class="sb-main">
+        <button class="sb-btn active" id="nav-home" onclick="goPage('home')">
+          <div class="sb-icon"><i class="fas fa-home"></i></div>
+          <span class="sb-label">Home</span>
+        </button>
+        <button class="sb-btn" id="nav-discover" onclick="goPage('discover')">
+          <div class="sb-icon"><i class="fas fa-compass"></i></div>
+          <span class="sb-label">Discover</span>
+        </button>
+        <button class="sb-btn" id="nav-following" onclick="switchFeed('following')">
+          <div class="sb-icon"><i class="fas fa-users"></i></div>
+          <span class="sb-label">Following</span>
+        </button>
+        <button class="sb-btn" id="nav-trending" onclick="goPage('trending')">
+          <div class="sb-icon"><i class="fas fa-fire"></i></div>
+          <span class="sb-label">Trending</span>
+        </button>
+        <button class="sb-btn" onclick="switchFeed('live')">
+          <div class="sb-icon"><i class="fas fa-broadcast-tower"></i><span class="live-dot"></span></div>
+          <span class="sb-label">LIVE</span>
+        </button>
+
+        <div class="sb-sep"></div>
+
+        <button class="sb-btn" id="nav-messages" onclick="goPage('messages')">
+          <div class="sb-icon"><i class="fas fa-comment-dots"></i><span class="sb-badge" id="msg-badge">3</span></div>
+          <span class="sb-label">Messages</span>
+        </button>
+
+        <button class="sb-btn" id="nav-inbox" onclick="goPage('inbox')">
+          <div class="sb-icon"><i class="fas fa-bell"></i><span class="sb-badge">5</span></div>
+          <span class="sb-label">Alerts</span>
+        </button>
+        <button class="sb-btn" id="nav-bookmarks" onclick="goPage('bookmarks')">
+          <div class="sb-icon"><i class="fas fa-bookmark"></i></div>
+          <span class="sb-label">Bookmarks</span>
+        </button>
+        <button class="sb-btn" id="nav-likes" onclick="goPage('likes')">
+          <div class="sb-icon"><i class="fas fa-heart"></i></div>
+          <span class="sb-label">My Likes</span>
+        </button>
+        <button class="sb-btn" id="nav-watch-later" onclick="goPage('watch-later')">
+          <div class="sb-icon"><i class="fas fa-clock"></i></div>
+          <span class="sb-label">Watch Later</span>
+        </button>
+
+        <div class="sb-sep"></div>
+
+        <button class="sb-btn" id="nav-groups" onclick="goPage('groups')">
+          <div class="sb-icon"><i class="fas fa-users"></i></div>
+          <span class="sb-label">Groups</span>
+        </button>
+        <button class="sb-btn" id="nav-events" onclick="goPage('events')">
+          <div class="sb-icon"><i class="fas fa-calendar-alt"></i></div>
+          <span class="sb-label">Events</span>
+        </button>
+        <button class="sb-btn" id="nav-vybe-studio" onclick="goPage('vybe-studio')">
+          <div class="sb-icon"><i class="fas fa-store"></i></div>
+          <span class="sb-label">Vybe Studio</span>
+        </button>
+        <button class="sb-btn" id="nav-shop" onclick="goPage('shop')">
+          <div class="sb-icon"><i class="fas fa-shopping-bag"></i></div>
+          <span class="sb-label">Shop</span>
+        </button>
+        <button class="sb-btn" id="nav-analytics" onclick="goPage('analytics')">
+          <div class="sb-icon"><i class="fas fa-chart-line"></i></div>
+          <span class="sb-label">Analytics</span>
+        </button>
+
+        <div class="sb-sep"></div>
+
+        <button class="sb-btn" id="nav-create" onclick="goPage('create')">
+          <div class="sb-icon sb-create-icon"><i class="fas fa-plus"></i></div>
+          <span class="sb-label">Create</span>
+        </button>
+      </div>
+
+      <!-- Bottom -->
+      <div class="sb-bottom">
+        <!-- Mini music player -->
+        <div class="sb-music-player" id="sb-music-player">
+          <div class="sb-music-disc" id="sb-music-disc">🎵</div>
+          <div class="sb-music-info">
+            <div class="sb-music-title" id="sb-music-title">Midnight Dreams</div>
+            <div class="sb-music-artist" id="sb-music-artist">Luna Starr</div>
+          </div>
+          <button class="sb-music-toggle" id="sb-music-toggle" onclick="toggleMusicPlayer()"><i
+              class="fas fa-pause"></i></button>
+        </div>
+
+        <div class="sb-sep"></div>
+
+        <button class="sb-btn hidden" id="nav-install" onclick="promptInstall()">
+          <div class="sb-icon"><i class="fas fa-download" style="color: #ff0050;"></i></div>
+          <span class="sb-label" style="color: #ff0050;">Install App</span>
+        </button>
+
+        <button class="sb-btn" id="nav-wallet" onclick="goPage('wallet')">
+          <div class="sb-icon"><i class="fas fa-wallet"></i></div>
+          <span class="sb-label">Wallet</span>
+        </button>
+        <button class="sb-btn" id="nav-token" onclick="goPage('token')">
+          <div class="sb-icon"><i class="fas fa-coins"></i></div>
+          <span class="sb-label">Token</span>
+        </button>
+        <button class="sb-btn" id="nav-profile" onclick="goPage('profile')">
+          <div class="sb-icon sb-profile-av" id="sb-my-av">🫵</div>
+          <span class="sb-label">Profile</span>
+        </button>
+        <button class="sb-btn" id="nav-help" onclick="goPage('help')">
+          <div class="sb-icon"><i class="fas fa-circle-question"></i></div>
+          <span class="sb-label">Help & Support</span>
+        </button>
+        <button class="sb-btn" id="nav-settings" onclick="goPage('settings')">
+          <div class="sb-icon"><i class="fas fa-cog"></i></div>
+          <span class="sb-label">Settings</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ── OVERLAY: Discover ── -->
+    <div class="page-overlay hidden" id="page-discover">
+      <div class="ol-header">
+        <button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <h2>Discover</h2>
+      </div>
+      <div class="discover-search-wrap">
+        <div class="discover-search-bar">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Search creators, sounds, hashtags…" id="disc-input"
+            oninput="discoverSearch(this.value)" />
+        </div>
+      </div>
+      <div id="discover-body" class="discover-body"></div>
+    </div>
+
+    <!-- ── OVERLAY: Create ── -->
+    <div class="page-overlay hidden" id="page-create">
+      <div class="ol-header">
+        <button class="back-btn" onclick="closePage()"><i class="fas fa-times"></i></button>
+        <h2>Create Post</h2>
+      </div>
+      <div id="create-body" class="create-body"></div>
+    </div>
+
+    <!-- ── OVERLAY: Inbox ── -->
+    <div class="page-overlay hidden" id="page-inbox">
+      <div class="ol-header">
+        <button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <h2>Notifications</h2>
+
+      </div>
+      <div id="inbox-body" class="inbox-body"></div>
+    </div>
+
+    <!-- ── OVERLAY: Profile ── -->
+    <div class="page-overlay hidden" id="page-profile">
+      <div class="ol-header transparent-header">
+        <button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <span class="profile-hdr-name" id="profile-hdr-name">@yourvybe</span>
+        <button class="back-btn" onclick="openSettings()"><i class="fas fa-ellipsis-h"></i></button>
+      </div>
+      <div id="profile-body" class="profile-body">
+
+      </div>
+    </div>
+
+    <!-- ── OVERLAY: Edit Profile ── -->
+    <div class="page-overlay hidden" id="page-edit-profile">
+      <div class="ol-header">
+        <button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <h2>Edit Profile</h2>
+        <button class="save-btn" onclick="saveProfile()"><i class="fas fa-check"></i></button>
+      </div>
+      <div class="edit-profile-body">
+        <!-- Profile Picture Section -->
+        <div class="profile-pic-section">
+          <div class="profile-pic-label">Profile Picture</div>
+          <div class="profile-pic-container" id="profile-pic-container">
+            <img id="profile-pic-img"
+              src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23ccc'/%3E%3C/svg%3E"
+              alt="Profile Picture" />
+            <div class="pic-overlay">
+              <i class="fas fa-camera"></i>
+            </div>
+            <input type="file" id="profile-pic-input" accept="image/*" onchange="updateProfilePic(this)" hidden />
+          </div>
+          <button class="upload-photo-btn" onclick="document.getElementById('profile-pic-input').click()">Upload
+            Photo</button>
+        </div>
+
+        <!-- Cover Photo Section -->
+        <div class="cover-photo-section">
+          <div class="cover-photo-label">Cover Photo</div>
+          <div class="cover-photo-container" id="cover-photo-container">
+            <div class="cover-photo-placeholder">📸</div>
+            <input type="file" id="cover-photo-input" accept="image/*" onchange="updateCoverPhoto(this)" hidden />
+          </div>
+          <button class="upload-cover-btn" onclick="document.getElementById('cover-photo-input').click()">Upload Cover
+            <i class="fas fa-arrow-up"></i></button>
+        </div>
+
+        <!-- Form Section -->
+        <form class="edit-profile-form">
+          <!-- Display Name -->
+          <div class="form-field">
+            <label>Display Name</label>
+            <input type="text" id="edit-display-name" placeholder="Your display name" maxlength="50" />
+            <span class="char-count"><span id="name-count">0</span>/50</span>
+          </div>
+
+          <!-- Username -->
+          <div class="form-field">
+            <label>Username</label>
+            <div class="username-input-wrap">
+              <span class="username-prefix">@</span>
+              <input type="text" id="edit-username" placeholder="username" maxlength="30"
+                oninput="checkUsernameAvailability(this.value)" />
+            </div>
+            <span class="availability-status" id="username-status"></span>
+          </div>
+
+          <!-- Email -->
+          <div class="form-field">
+            <label>Email Address</label>
+            <input type="email" id="edit-email" placeholder="your@email.com" />
+          </div>
+
+          <!-- Phone -->
+          <div class="form-field">
+            <label>Phone Number</label>
+            <input type="tel" id="edit-phone" placeholder="+1 (555) 000-0000" />
+          </div>
+
+          <!-- Bio -->
+          <div class="form-field">
+            <label>Bio</label>
+            <textarea id="edit-bio" placeholder="Tell the world about yourself..." maxlength="150"
+              oninput="updateCharCount('bio-count', this.value.length, 150)"></textarea>
+            <span class="char-count"><span id="bio-count">0</span>/150</span>
+          </div>
+
+          <!-- Location -->
+          <div class="form-field">
+            <label>Location</label>
+            <input type="text" id="edit-location" placeholder="City, Country" />
+          </div>
+
+          <!-- Website -->
+          <div class="form-field">
+            <label>Website</label>
+            <input type="url" id="edit-website" placeholder="https://yourwebsite.com" />
+          </div>
+
+          <!-- Birth Date -->
+          <div class="form-field">
+            <label>Birth Date</label>
+            <input type="date" id="edit-birthdate" />
+          </div>
+
+          <!-- Gender -->
+          <div class="form-field">
+            <label>Gender</label>
+            <select id="edit-gender">
+              <option value="">Select gender</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+              <option value="prefer-not">Prefer not to say</option>
+            </select>
+          </div>
+
+          <!-- Profession -->
+          <div class="form-field">
+            <label>Profession</label>
+            <input type="text" id="edit-profession" placeholder="e.g., Content Creator, Designer" />
+          </div>
+
+          <!-- Social Links Section -->
+          <div class="social-links-section">
+            <h4>Social Links</h4>
+
+            <div class="form-field">
+              <label><i class="fab fa-instagram"></i> Instagram</label>
+              <input type="text" id="edit-instagram" placeholder="@yourinstagram" />
+            </div>
+
+            <div class="form-field">
+              <label><i class="fab fa-twitter"></i> Twitter</label>
+              <input type="text" id="edit-twitter" placeholder="@yourtwitter" />
+            </div>
+
+            <div class="form-field">
+              <label><i class="fab fa-youtube"></i> YouTube</label>
+              <input type="text" id="edit-youtube" placeholder="@yourchannelname" />
+            </div>
+
+            <div class="form-field">
+              <label><i class="fab fa-facebook"></i> Facebook</label>
+              <input type="text" id="edit-facebook" placeholder="yourfacebookpage" />
+            </div>
+
+            <div class="form-field">
+              <label><i class="fab fa-twitch"></i> Twitch</label>
+              <input type="text" id="edit-twitch" placeholder="yourtwitchname" />
+            </div>
+          </div>
+
+          <!-- Account Type -->
+          <div class="form-field">
+            <label>Account Type</label>
+            <select id="edit-account-type">
+              <option value="personal">Personal</option>
+              <option value="creator">Creator</option>
+              <option value="business">Business</option>
+              <option value="influencer">Influencer</option>
+            </select>
+          </div>
+
+          <!-- Languages -->
+          <div class="form-field">
+            <label>Languages</label>
+            <input type="text" id="edit-languages" placeholder="English, Spanish, French..." />
+          </div>
+
+          <!-- Skills & Talents -->
+          <div class="form-field">
+            <label>Skills & Talents</label>
+            <textarea id="edit-skills" placeholder="e.g., Dancing, Singing, Comedy, Photography..."
+              maxlength="200"></textarea>
+            <span class="char-count"><span id="skills-count">0</span>/200</span>
+          </div>
+
+          <!-- Education -->
+          <div class="form-field">
+            <label>Education</label>
+            <input type="text" id="edit-education" placeholder="e.g., University Name, Degree" />
+          </div>
+
+          <!-- Work Experience -->
+          <div class="form-field">
+            <label>Work Experience</label>
+            <input type="text" id="edit-work-exp" placeholder="e.g., Company Name, Position" />
+          </div>
+
+          <!-- Interests -->
+          <div class="form-field">
+            <label>Interests (comma separated)</label>
+            <input type="text" id="edit-interests" placeholder="Music, Gaming, Art, Travel..." />
+          </div>
+
+          <!-- Creator Info (Conditional) -->
+          <div class="creator-section">
+            <h4>Creator Info</h4>
+            <div class="form-field">
+              <label>Content Category</label>
+              <select id="edit-content-category">
+                <option value="">Select category</option>
+                <option value="music">Music</option>
+                <option value="dance">Dance</option>
+                <option value="comedy">Comedy</option>
+                <option value="gaming">Gaming</option>
+                <option value="beauty">Beauty</option>
+                <option value="fitness">Fitness</option>
+                <option value="education">Education</option>
+                <option value="lifestyle">Lifestyle</option>
+                <option value="travel">Travel</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Sponsorship Email</label>
+              <input type="email" id="edit-sponsor-email" placeholder="business@email.com" />
+            </div>
+            <div class="form-field">
+              <label>Brand/Portfolio URL</label>
+              <input type="url" id="edit-brand-url" placeholder="https://yourportfolio.com" />
+            </div>
+          </div>
+
+          <!-- Verification & Badges -->
+          <div class="verification-section">
+            <h4>Verification & Badges</h4>
+            <div class="form-info">
+              <i class="fas fa-info-circle"></i>
+              <span>Apply for verification and earn badges</span>
+            </div>
+            <button class="btn-apply-badge" onclick="showToast('📋 Opening verification application')">
+              <i class="fas fa-medal"></i> Request Verification Badge
+            </button>
+            <div class="badge-display">
+              <span class="badge-item">✓ Verified</span>
+              <span class="badge-item">🔗 Linked</span>
+              <span class="badge-item">⭐ Top Creator</span>
+            </div>
+          </div>
+
+          <!-- Visibility toggles -->
+          <div class="visibility-section">
+            <h4>Privacy & Visibility</h4>
+            <div class="toggle-option">
+              <label>Make Profile Public</label>
+              <label class="toggle-switch">
+                <input type="checkbox" id="public-profile" checked onchange="togglePublicProfile()">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-option">
+              <label>Show Online Status</label>
+              <label class="toggle-switch">
+                <input type="checkbox" id="show-online" checked onchange="toggleOnlineStatus()">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-option">
+              <label>Allow Messages from Anyone</label>
+              <label class="toggle-switch">
+                <input type="checkbox" id="allow-messages" checked onchange="toggleMessages()">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-option">
+              <label>Show Activity Status</label>
+              <label class="toggle-switch">
+                <input type="checkbox" id="show-activity" checked onchange="toggleActivityStatus()">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-option">
+              <label>Allow Notifications</label>
+              <label class="toggle-switch">
+                <input type="checkbox" id="allow-notifications" checked onchange="toggleNotifications()">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-option">
+              <label>Search Engine Visibility</label>
+              <label class="toggle-switch">
+                <input type="checkbox" id="search-visible" checked onchange="toggleSearchVisible()">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-option">
+              <label>Download Account Data</label>
+              <label class="toggle-switch">
+                <input type="checkbox" id="download-data" checked onchange="toggleDownload()">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Additional Preferences -->
+          <div class="preferences-section">
+            <h4>Preferences</h4>
+
+            <div class="form-field">
+              <label>Content Rating</label>
+              <select id="edit-content-rating">
+                <option value="all-ages">All Ages</option>
+                <option value="teen">13+</option>
+                <option value="mature">17+</option>
+                <option value="adult">18+</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label>Timezone</label>
+              <select id="edit-timezone">
+                <option value="UTC">UTC</option>
+                <option value="EST">Eastern (EST)</option>
+                <option value="CST">Central (CST)</option>
+                <option value="MST">Mountain (MST)</option>
+                <option value="PST">Pacific (PST)</option>
+                <option value="GMT">London (GMT)</option>
+                <option value="CET">Central Europe (CET)</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label>Preferred Language</label>
+              <select id="edit-pref-language">
+                <option value="en">English</option>
+                <option value="es">Spanish (Español)</option>
+                <option value="fr">French (Français)</option>
+                <option value="de">German (Deutsch)</option>
+                <option value="it">Italian (Italiano)</option>
+                <option value="pt">Portuguese (Português)</option>
+                <option value="ja">Japanese (日本語)</option>
+                <option value="zh">Chinese (中文)</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label>Email Notifications</label>
+              <select id="edit-email-notif">
+                <option value="all">All Notifications</option>
+                <option value="important">Important Only</option>
+                <option value="none">None</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Bio Tags -->
+          <div class="bio-tags-section">
+            <h4>Bio Tags</h4>
+            <div class="bio-tags-input">
+              <input type="text" id="edit-bio-tag" placeholder="Add a tag (e.g., #Verified, #TopCreator)"
+                max-length="20" />
+              <button class="tag-add-btn" onclick="addBioTag()"><i class="fas fa-plus"></i></button>
+            </div>
+            <div class="bio-tags-list" id="bio-tags-list">
+              <span class="bio-tag">🎬 Creator <i class="fas fa-times" onclick="removeBioTag(this)"></i></span>
+              <span class="bio-tag">⭐ Verified <i class="fas fa-times" onclick="removeBioTag(this)"></i></span>
+            </div>
+          </div>
+
+          <!-- Account Status -->
+          <div class="account-status-section">
+            <h4>Account Status & Actions</h4>
+            <div class="status-badges">
+              <div class="status-badge">
+                <i class="fas fa-check-circle"></i>
+                <span>Email Verified</span>
+              </div>
+              <div class="status-badge">
+                <i class="fas fa-phone"></i>
+                <span>Phone Added</span>
+              </div>
+              <div class="status-badge">
+                <i class="fas fa-shield-alt"></i>
+                <span>Security Score: 92%</span>
+              </div>
+            </div>
+            <div class="account-actions">
+              <button class="action-btn" onclick="showToast('🔐 Password change initiated')">
+                <i class="fas fa-key"></i> Change Password
+              </button>
+              <button class="action-btn" onclick="showToast('📲 2FA setup started')">
+                <i class="fas fa-lock"></i> Enable 2FA
+              </button>
+              <button class="action-btn warning" onclick="showToast('⚠️ Sessions cleared')">
+                <i class="fas fa-sign-out-alt"></i> Sign Out All Sessions
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ── PANEL: Comments ── -->
+    <div class="backdrop hidden" id="comments-backdrop" onclick="closeComments()"></div>
+    <div class="comments-panel hidden" id="comments-panel">
+      <div class="comments-header">
+        <h3 id="comments-title">Comments</h3>
+        <button onclick="closeComments()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="comments-list" id="comments-list"></div>
+      <div class="comment-input-row">
+        <div class="comment-avatar" id="my-comment-avatar">Y</div>
+        <input type="text" placeholder="Add a comment…" id="comment-input" />
+        <button class="send-btn" onclick="postComment()"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+
+    <!-- ── Share Sheet ── -->
+    <div class="backdrop hidden" id="share-backdrop" onclick="closeShare()"></div>
+    <div class="share-sheet hidden" id="share-sheet">
+      <div class="share-handle"></div>
+      <h3 class="share-title">Share to…</h3>
+      <div class="share-grid" id="share-grid"></div>
+      <button class="share-copy-btn" onclick="copyLink()"><i class="fas fa-link"></i> Copy Link</button>
+    </div>
+
+    <!-- ── Like Heart Animation ── -->
+    <div class="like-burst hidden" id="like-burst"><i class="fas fa-heart"></i></div>
+
+    <!-- ── Search Overlay ── -->
+    <div class="search-overlay hidden" id="search-overlay">
+      <div class="search-ol-header">
+        <div class="search-ol-bar"><i class="fas fa-search"></i><input type="text" placeholder="Search VYBE…"
+            id="main-search-input" oninput="mainSearch(this.value)" /></div>
+        <button onclick="closeSearch()">Cancel</button>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+
+    <!-- ── OVERLAY: LIVE Browse ── -->
+    <div class="page-overlay hidden" id="page-live">
+      <div class="ol-header" style="background:rgba(8,8,8,0.95)">
+        <button class="back-btn" onclick="closeLiveBrowse()"><i class="fas fa-arrow-left"></i></button>
+        <h2>🔴 LIVE Now</h2>
+        <span class="live-viewer-total" id="live-total-viewers">128.4K watching</span>
+      </div>
+      <div id="live-browse-body" class="live-browse-body"></div>
+    </div>
+
+    <!-- ── FULLSCREEN: Live Stream ── -->
+    <div class="live-fullscreen hidden" id="live-fullscreen">
+      <canvas id="live-canvas"></canvas>
+      <!-- Top bar -->
+      <div class="live-top-bar">
+        <div class="live-top-left">
+          <button class="back-btn live-back" onclick="closeLiveStream()"><i class="fas fa-arrow-left"></i></button>
+          <div class="live-creator-info">
+            <div class="live-creator-av" id="live-creator-av"></div>
+            <div>
+              <div class="live-creator-name" id="live-creator-name"></div>
+              <div class="live-badge-row">
+                <span class="live-red-badge">🔴 LIVE</span>
+                <span class="live-viewer-count" id="live-viewer-count">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="live-top-right">
+          <button class="live-follow-btn" id="live-follow-btn" onclick="toggleLiveFollow()">Follow</button>
+          <button class="live-share-btn" onclick="showToast('🔗 Link copied!')"><i class="fas fa-share"></i></button>
+          <button class="live-close-btn" onclick="closeLiveStream()"><i class="fas fa-times"></i></button>
+        </div>
+      </div>
+
+      <!-- Floating Reactions -->
+      <div class="live-reactions-layer" id="live-reactions-layer"></div>
+
+      <!-- Gift Animation Layer -->
+      <div class="live-gift-layer hidden" id="live-gift-anim">
+        <div class="gift-blast" id="gift-blast"></div>
+      </div>
+
+      <!-- Chat -->
+      <div class="live-chat" id="live-chat"></div>
+
+      <!-- Bottom Bar -->
+      <div class="live-bottom-bar">
+        <div class="live-chat-input-wrap">
+          <input class="live-chat-input" id="live-chat-input" placeholder="Say something…"
+            onkeydown="if(event.key==='Enter')sendLiveChat()" />
+          <button class="live-send-btn" onclick="sendLiveChat()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+        <div class="live-action-btns">
+          <button class="live-action-btn" onclick="sendReaction('❤️')">❤️</button>
+          <button class="live-action-btn" onclick="sendReaction('🔥')">🔥</button>
+          <button class="live-action-btn" onclick="sendReaction('✨')">✨</button>
+          <button class="live-action-btn gift-btn" onclick="sendGift()">🎁</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MESSAGES PAGE ── -->
+    <div class="page-overlay hidden" id="page-messages">
+      <div class="msg-split-container">
+        <!-- SIDEBAR -->
+        <div class="msg-sidebar">
+          <div class="ol-header" style="position: sticky; top: 0; z-index: 10; background: var(--s1);">
+            <button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+            <h2>Messages</h2>
+            <div class="header-actions">
+              <button class="icon-btn" onclick="showToast('New Chat')"><i class="fas fa-edit"></i></button>
+            </div>
+          </div>
+          <div class="online-users-panel" id="online-users-panel"></div>
+          <div class="msg-search-wrap" style="padding: 10px;">
+            <div class="msg-search-bar"
+              style="background: var(--s2); padding: 8px 12px; border-radius: 99px; display: flex; align-items: center; gap: 8px;">
+              <i class="fas fa-search" style="color: var(--txt3)"></i>
+              <input type="text" placeholder="Search conversations…" oninput="filterConversations(this.value)"
+                style="background: none; border: none; color: white; outline: none; width: 100%;" />
+            </div>
+          </div>
+          <div class="msg-tabs" style="padding: 0 10px 10px;">
+            <button class="msg-tab active" onclick="msgTab(this,'all')">All</button>
+            <button class="msg-tab" onclick="msgTab(this,'unread')">Unread</button>
+            <button class="msg-tab" onclick="msgTab(this,'groups')">Groups</button>
+          </div>
+          <div id="conversations-list" class="conversations-list"></div>
+        </div>
+
+        <!-- DESKTOP CHAT AREA -->
+        <div class="msg-chat-area" id="msg-desktop-chat">
+          <div id="msg-chat-placeholder" class="msg-chat-empty">
+            <div style="font-size: 64px; margin-bottom: 20px; opacity: 0.3;">💬</div>
+            <h3>Your Vybe Inbox</h3>
+            <p>Select a conversation to start vibing.</p>
+          </div>
+          <div id="desktop-thread-target" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+            <div class="ol-header thread-header">
+              <div class="thread-header-info">
+                <div class="thread-av" id="d-thread-av"></div>
+                <div>
+                  <div class="thread-name" id="d-thread-name"></div>
+                  <div class="thread-status" id="d-thread-status"></div>
+                </div>
+              </div>
+            </div>
+            <div class="thread-messages" id="d-thread-messages"></div>
+            <div class="thread-input-bar">
+              <input class="thread-input" id="d-thread-input" placeholder="Message…"
+                onkeydown="if(event.key==='Enter')sendThreadMsg()" />
+              <button class="thread-send-btn" onclick="sendThreadMsg()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MOBILE THREAD OVERLAY ── -->
+    <div class="page-overlay hidden" id="page-thread" style="z-index: 2000;">
+      <div class="ol-header thread-header">
+        <button class="back-btn" onclick="closeThread()"><i class="fas fa-arrow-left"></i></button>
+        <div class="thread-header-info">
+          <div class="thread-av" id="thread-av"></div>
+          <div>
+            <div class="thread-name" id="thread-name"></div>
+            <div class="thread-status" id="thread-status"></div>
+          </div>
+        </div>
+      </div>
+      <div class="thread-messages" id="thread-messages"></div>
+      <div class="thread-input-bar">
+        <input class="thread-input" id="thread-input" placeholder="Message…"
+          onkeydown="if(event.key==='Enter')sendThreadMsg()" />
+        <button class="thread-send-btn" onclick="sendThreadMsg()"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+
+    <!-- ── OVERLAY: Story Viewer ── -->
+    <div class="story-viewer hidden" id="story-viewer">
+      <div class="story-progress-bars" id="story-progress-bars"></div>
+      <div class="story-top-bar">
+        <div class="story-user-info">
+          <div class="story-av" id="story-av"></div>
+          <div>
+            <div class="story-uname" id="story-uname"></div>
+            <div class="story-time" id="story-time"></div>
+          </div>
+        </div>
+        <button class="story-close-btn" onclick="closeStory()"><i class="fas fa-times"></i></button>
+      </div>
+      <canvas class="story-canvas" id="story-canvas"></canvas>
+      <div class="story-caption" id="story-caption"></div>
+      <div class="story-tap-left" onclick="prevStorySlide()"></div>
+      <div class="story-tap-right" onclick="nextStorySlide()"></div>
+      <div class="story-bottom-bar">
+        <input class="story-reply-input" placeholder="Reply to story…" id="story-reply-input" />
+        <button class="story-react-btn" onclick="sendReaction('❤️')">❤️</button>
+        <button class="story-react-btn" onclick="sendReaction('🔥')">🔥</button>
+        <button class="story-react-btn" onclick="sendReaction('😍')">😍</button>
+      </div>
+    </div>
+
+    <!-- ── OVERLAY: Groups ── -->
+    <div class="page-overlay hidden" id="page-groups">
+      <div class="ol-header"><button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <h2>Communities</h2><button class="back-btn" onclick="showToast('Create group')"><i
+            class="fas fa-plus"></i></button>
+      </div>
+      <div id="groups-body" class="groups-body"></div>
+    </div>
+
+    <!-- ── OVERLAY: Events ── -->
+    <div class="page-overlay hidden" id="page-events">
+      <div class="ol-header"><button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <h2>Events</h2>
+      </div>
+      <div id="events-body" class="events-body"></div>
+    </div>
+
+    <!-- ── OVERLAY: Vybe Studio ── -->
+    <div class="page-overlay hidden" id="page-vybe-studio">
+      <div class="ol-header"><button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <h2>Vybe Studio</h2><button class="back-btn" onclick="showToast('Search')"><i
+            class="fas fa-search"></i></button>
+      </div>
+      <div id="vybe-studio-body" class="market-body"></div>
+    </div>
+
+    <!-- ── OVERLAY: Notifications ── -->
+    <div class="page-overlay hidden" id="page-inbox">
+      <div class="ol-header"><button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <h2>Inbox</h2>
+      </div>
+      <!-- Stories inside Inbox -->
+      <div class="inbox-stories-wrap">
+        <div class="inbox-stories-title">Stories</div>
+        <div class="stories-bar" id="stories-bar"></div>
+      </div>
+      <div class="inbox-notifs-title">Notifications</div>
+      <div id="inbox-body" class="inbox-body"></div>
+    </div>
+
+    <!-- ── OVERLAY: Bookmarks ── -->
+    <div class="page-overlay hidden" id="page-bookmarks">
+      <div class="ol-header"><button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <h2>Bookmarks</h2><button class="back-btn" onclick="showToast('Clear all')"><i
+            class="fas fa-trash"></i></button>
+      </div>
+      <div id="bookmarks-body" class="bookmarks-body"></div>
+    </div>
+
+    <!-- ── OVERLAY: Token ── -->
+    <div class="page-overlay hidden" id="page-token">
+      <div class="ol-header"><button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <h2>VYBE Token</h2>
+      </div>
+      <div id="token-body" class="token-body">
+        <!-- Portfolio Overview -->
+        <div class="token-portfolio">
+          <div class="portfolio-header">
+            <h3>Portfolio Overview</h3>
+            <div class="portfolio-period">
+              <button class="period-btn active" onclick="setPeriod('24h')">24H</button>
+              <button class="period-btn" onclick="setPeriod('7d')">7D</button>
+              <button class="period-btn" onclick="setPeriod('30d')">30D</button>
+              <button class="period-btn" onclick="setPeriod('1y')">1Y</button>
+            </div>
+          </div>
+          <div class="portfolio-balance">
+            <div class="balance-primary">
+              <div class="balance-amount">$12,450.75</div>
+              <div class="balance-change positive">+2.4% <i class="fas fa-arrow-up"></i></div>
+            </div>
+            <div class="balance-secondary">
+              <span class="token-count">1,245.0 VYBE</span>
+              <span class="usd-rate">@ $10.00/VYBE</span>
+            </div>
+          </div>
+          <div class="portfolio-chart-placeholder">
+            <div class="chart-icon">📈</div>
+            <div class="chart-label">Portfolio Performance Chart</div>
+          </div>
+        </div>
+
+        <!-- Quick Actions Bar -->
+        <div class="token-actions-bar">
+          <button class="action-card" onclick="initiateTransfer()">
+            <div class="action-icon"><i class="fas fa-arrow-up"></i></div>
+            <div class="action-label">Send</div>
+          </button>
+          <button class="action-card" onclick="showReceiveModal()">
+            <div class="action-icon"><i class="fas fa-arrow-down"></i></div>
+            <div class="action-label">Receive</div>
+          </button>
+          <button class="action-card" onclick="openExchange()">
+            <div class="action-icon"><i class="fas fa-exchange-alt"></i></div>
+            <div class="action-label">Trade</div>
+          </button>
+          <button class="action-card" onclick="viewNFTs()">
+            <div class="action-icon"><i class="fas fa-gem"></i></div>
+            <div class="action-label">NFTs</div>
+          </button>
+          <button class="action-card" onclick="openStaking()">
+            <div class="action-icon"><i class="fas fa-lock"></i></div>
+            <div class="action-label">Stake</div>
+          </button>
+        </div>
+
+        <!-- Holdings & Assets -->
+        <div class="token-holdings">
+          <h3>Assets</h3>
+          <div class="holdings-list">
+            <div class="holding-item">
+              <div class="asset-info">
+                <div class="asset-icon">💎</div>
+                <div class="asset-details">
+                  <div class="asset-name">VYBE Token</div>
+                  <div class="asset-symbol">VYBE</div>
+                </div>
+              </div>
+              <div class="asset-balance">
+                <div class="balance-amount">1,245.0</div>
+                <div class="balance-value">$12,450.00</div>
+              </div>
+              <div class="asset-change positive">+2.4%</div>
+            </div>
+            <div class="holding-item">
+              <div class="asset-info">
+                <div class="asset-icon">🎨</div>
+                <div class="asset-details">
+                  <div class="asset-name">VYBE Creator NFT</div>
+                  <div class="asset-symbol">VYBE-NFT</div>
+                </div>
+              </div>
+              <div class="asset-balance">
+                <div class="balance-amount">3</div>
+                <div class="balance-value">$450.00</div>
+              </div>
+              <div class="asset-change neutral">0.0%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transaction Analytics -->
+        <div class="token-analytics">
+          <h3>Transaction Analytics</h3>
+          <div class="analytics-grid">
+            <div class="analytics-card">
+              <div class="analytics-icon"><i class="fas fa-chart-line"></i></div>
+              <div class="analytics-data">
+                <div class="analytics-value">$2,450</div>
+                <div class="analytics-label">Total Volume</div>
+                <div class="analytics-change positive">+15.2%</div>
+              </div>
+            </div>
+            <div class="analytics-card">
+              <div class="analytics-icon"><i class="fas fa-users"></i></div>
+              <div class="analytics-data">
+                <div class="analytics-value">156</div>
+                <div class="analytics-label">Active Users</div>
+                <div class="analytics-change positive">+8.1%</div>
+              </div>
+            </div>
+            <div class="analytics-card">
+              <div class="analytics-icon"><i class="fas fa-trophy"></i></div>
+              <div class="analytics-data">
+                <div class="analytics-value">#42</div>
+                <div class="analytics-label">Creator Rank</div>
+                <div class="analytics-change positive">↑3</div>
+              </div>
+            </div>
+            <div class="analytics-card">
+              <div class="analytics-icon"><i class="fas fa-shield-alt"></i></div>
+              <div class="analytics-data">
+                <div class="analytics-value">98.5%</div>
+                <div class="analytics-label">Security Score</div>
+                <div class="analytics-change positive">+0.2%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="token-transactions">
+          <div class="transactions-header">
+            <h3>Recent Transactions</h3>
+            <div class="transaction-filters">
+              <button class="filter-btn active" onclick="filterTransactions('all')">All</button>
+              <button class="filter-btn" onclick="filterTransactions('sent')">Sent</button>
+              <button class="filter-btn" onclick="filterTransactions('received')">Received</button>
+              <button class="filter-btn" onclick="filterTransactions('trades')">Trades</button>
+            </div>
+          </div>
+          <div class="transactions-list">
+            <div class="transaction-row">
+              <div class="txn-type">
+                <div class="txn-icon sent"><i class="fas fa-arrow-up"></i></div>
+              </div>
+              <div class="txn-info">
+                <div class="txn-description">Transfer to @creator_account</div>
+                <div class="txn-meta">2 hours ago • #8f3a2b1c9d</div>
+              </div>
+              <div class="txn-amount negative">-50.00 VYBE</div>
+            </div>
+            <div class="transaction-row">
+              <div class="txn-type">
+                <div class="txn-icon received"><i class="fas fa-arrow-down"></i></div>
+              </div>
+              <div class="txn-info">
+                <div class="txn-description">Received from @fan_user</div>
+                <div class="txn-meta">1 day ago • #7c9e4f2a8b</div>
+              </div>
+              <div class="txn-amount positive">+100.00 VYBE</div>
+            </div>
+            <div class="transaction-row">
+              <div class="txn-type">
+                <div class="txn-icon trade"><i class="fas fa-exchange-alt"></i></div>
+              </div>
+              <div class="txn-info">
+                <div class="txn-description">Token Swap (VYBE → ETH)</div>
+                <div class="txn-meta">3 days ago • #5d8b2f9c4a</div>
+              </div>
+              <div class="txn-amount neutral">0.00 VYBE</div>
+            </div>
+            <div class="transaction-row">
+              <div class="txn-type">
+                <div class="txn-icon purchase"><i class="fas fa-shopping-cart"></i></div>
+              </div>
+              <div class="txn-info">
+                <div class="txn-description">Token Purchase</div>
+                <div class="txn-meta">5 days ago • #3e7f1d6b8c</div>
+              </div>
+              <div class="txn-amount negative">-200.00 VYBE</div>
+            </div>
+          </div>
+          <button class="view-all-transactions" onclick="viewFullHistory()">View Full Transaction History</button>
+        </div>
+
+        <!-- Investment Opportunities -->
+        <div class="token-opportunities">
+          <h3>Investment Opportunities</h3>
+          <div class="opportunities-grid">
+            <div class="opportunity-card">
+              <div class="opp-header">
+                <div class="opp-icon"><i class="fas fa-lock"></i></div>
+                <div class="opp-title">Staking Pool</div>
+              </div>
+              <div class="opp-details">
+                <div class="opp-apy">12.5% APY</div>
+                <div class="opp-desc">Stake VYBE tokens to earn rewards</div>
+              </div>
+              <button class="opp-btn" onclick="openStakingModal()">Stake Now</button>
+            </div>
+            <div class="opportunity-card">
+              <div class="opp-header">
+                <div class="opp-icon"><i class="fas fa-vote-yea"></i></div>
+                <div class="opp-title">Governance</div>
+              </div>
+              <div class="opp-details">
+                <div class="opp-apy">Vote & Earn</div>
+                <div class="opp-desc">Participate in platform decisions</div>
+              </div>
+              <button class="opp-btn" onclick="openGovernance()">Vote</button>
+            </div>
+            <div class="opportunity-card">
+              <div class="opp-header">
+                <div class="opp-icon"><i class="fas fa-gift"></i></div>
+                <div class="opp-title">Referral Program</div>
+              </div>
+              <div class="opp-details">
+                <div class="opp-apy">25 VYBE</div>
+                <div class="opp-desc">Earn tokens for each referral</div>
+              </div>
+              <button class="opp-btn" onclick="shareReferralLink()">Invite Friends</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Security & Settings -->
+        <div class="token-security">
+          <h3>Security Center</h3>
+          <div class="security-options">
+            <div class="security-item">
+              <div class="security-icon"><i class="fas fa-key"></i></div>
+              <div class="security-info">
+                <div class="security-title">Two-Factor Authentication</div>
+                <div class="security-status enabled">Enabled</div>
+              </div>
+              <button class="security-btn" onclick="manage2FA()">Manage</button>
+            </div>
+            <div class="security-item">
+              <div class="security-icon"><i class="fas fa-shield-alt"></i></div>
+              <div class="security-info">
+                <div class="security-title">Transaction Limits</div>
+                <div class="security-status">Daily: $1,000</div>
+              </div>
+              <button class="security-btn" onclick="setLimits()">Configure</button>
+            </div>
+            <div class="security-item">
+              <div class="security-icon"><i class="fas fa-history"></i></div>
+              <div class="security-info">
+                <div class="security-title">Backup Recovery</div>
+                <div class="security-status">Last backup: Today</div>
+              </div>
+              <button class="security-btn" onclick="backupWallet()">Backup</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── OVERLAY: Settings ── -->
+    <div class="page-overlay hidden" id="page-settings">
+      <div class="ol-header"><button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <h2>Settings</h2>
+      </div>
+      <div id="settings-body" class="settings-body">
+        <!-- Account Settings -->
+        <div class="settings-section">
+          <h4>Account</h4>
+          <button class="settings-item" onclick="goPage('edit-profile')">
+            <div class="settings-item-content">
+              <i class="fas fa-user"></i>
+              <span>Edit Profile</span>
+            </div>
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <button class="settings-item" onclick="changePassword()">
+            <div class="settings-item-content">
+              <i class="fas fa-lock"></i>
+              <span>Change Password</span>
+            </div>
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <button class="settings-item" onclick="privacySettings()">
+            <div class="settings-item-content">
+              <i class="fas fa-shield-alt"></i>
+              <span>Privacy & Safety</span>
+            </div>
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <button class="settings-item" onclick="twoFactorAuth()">
+            <div class="settings-item-content">
+              <i class="fas fa-mobile-alt"></i>
+              <span>Two-Factor Authentication</span>
+            </div>
+            <div class="settings-value">Off</div>
+          </button>
+          <button class="settings-item" onclick="blockedUsers()">
+            <div class="settings-item-content">
+              <i class="fas fa-user-slash"></i>
+              <span>Blocked Users</span>
+            </div>
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <!-- Appearance Settings -->
+        <div class="settings-section">
+          <h4>Appearance</h4>
+          <div class="settings-item theme-selector">
+            <div class="settings-item-content">
+              <i class="fas fa-palette"></i>
+              <span>Theme</span>
+            </div>
+            <div class="theme-options">
+              <button class="theme-option" data-theme="dark" onclick="setTheme('dark')">
+                <div class="theme-preview dark-theme">
+                  <div class="theme-colors">
+                    <span class="color-dot" style="background: #080808;"></span>
+                    <span class="color-dot" style="background: #FF2D78;"></span>
+                    <span class="color-dot" style="background: #00D4FF;"></span>
+                  </div>
+                  <span class="theme-name">Dark</span>
+                </div>
+              </button>
+              <button class="theme-option active" data-theme="light" onclick="setTheme('light')">
+                <div class="theme-preview light-theme">
+                  <div class="theme-colors">
+                    <span class="color-dot" style="background: #ffffff;"></span>
+                    <span class="color-dot" style="background: #FF2D78;"></span>
+                    <span class="color-dot" style="background: #00D4FF;"></span>
+                  </div>
+                  <span class="theme-name">White</span>
+                </div>
+              </button>
+            </div>
+          </div>
+          <button class="settings-item" onclick="toggleAutoTheme()">
+            <div class="settings-item-content">
+              <i class="fas fa-moon"></i>
+              <span>Auto Theme (System)</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="auto-theme-toggle" onchange="toggleAutoTheme()">
+              <span class="toggle-slider"></span>
+            </label>
+          </button>
+        </div>
+
+        <!-- Accessibility Settings -->
+        <div class="settings-section">
+          <h4>Accessibility</h4>
+          <button class="settings-item" onclick="fontSizeSettings()">
+            <div class="settings-item-content">
+              <i class="fas fa-font"></i>
+              <span>Font Size</span>
+            </div>
+            <div class="settings-value">Medium</div>
+          </button>
+          <button class="settings-item">
+            <div class="settings-item-content">
+              <i class="fas fa-volume-up"></i>
+              <span>Sound Effects</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="sound-toggle" checked onchange="toggleSound()">
+              <span class="toggle-slider"></span>
+            </label>
+          </button>
+          <button class="settings-item">
+            <div class="settings-item-content">
+              <i class="fas fa-play-circle"></i>
+              <span>Autoplay Videos</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="autoplay-toggle" checked onchange="toggleAutoplay()">
+              <span class="toggle-slider"></span>
+            </label>
+          </button>
+          <button class="settings-item">
+            <div class="settings-item-content">
+              <i class="fas fa-eye"></i>
+              <span>Reduce Motion</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="motion-toggle" onchange="toggleMotion()">
+              <span class="toggle-slider"></span>
+            </label>
+          </button>
+        </div>
+
+        <!-- Content Settings -->
+        <div class="settings-section">
+          <h4>Content & Discovery</h4>
+          <button class="settings-item" onclick="contentPreferences()">
+            <div class="settings-item-content">
+              <i class="fas fa-thumbs-up"></i>
+              <span>Content Preferences</span>
+            </div>
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <button class="settings-item" onclick="languageSettings()">
+            <div class="settings-item-content">
+              <i class="fas fa-globe"></i>
+              <span>Language</span>
+            </div>
+            <div class="settings-value">English</div>
+          </button>
+          <button class="settings-item" onclick="notificationSettings()">
+            <div class="settings-item-content">
+              <i class="fas fa-bell"></i>
+              <span>Notifications</span>
+            </div>
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <!-- Data & Storage -->
+        <div class="settings-section">
+          <h4>Data & Storage</h4>
+          <button class="settings-item" onclick="storageUsage()">
+            <div class="settings-item-content">
+              <i class="fas fa-hdd"></i>
+              <span>Storage Usage</span>
+            </div>
+            <div class="settings-value">2.4 GB</div>
+          </button>
+          <button class="settings-item" onclick="clearCache()">
+            <div class="settings-item-content">
+              <i class="fas fa-trash"></i>
+              <span>Clear Cache</span>
+            </div>
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <button class="settings-item" onclick="dataSaver()">
+            <div class="settings-item-content">
+              <i class="fas fa-wifi"></i>
+              <span>Data Saver</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="data-saver-toggle" onchange="toggleDataSaver()">
+              <span class="toggle-slider"></span>
+            </label>
+          </button>
+          <button class="settings-item" onclick="downloadQuality()">
+            <div class="settings-item-content">
+              <i class="fas fa-download"></i>
+              <span>Download Quality</span>
+            </div>
+            <div class="settings-value">High</div>
+          </button>
+        </div>
+
+        <!-- Support & About -->
+        <div class="settings-section">
+          <h4>Support & About</h4>
+          <button class="settings-item" onclick="helpCenter()">
+            <div class="settings-item-content">
+              <i class="fas fa-question-circle"></i>
+              <span>Help Center</span>
+            </div>
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <button class="settings-item" onclick="reportProblem()">
+            <div class="settings-item-content">
+              <i class="fas fa-flag"></i>
+              <span>Report a Problem</span>
+            </div>
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <button class="settings-item" onclick="termsOfService()">
+            <div class="settings-item-content">
+              <i class="fas fa-file-contract"></i>
+              <span>Terms of Service</span>
+            </div>
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <button class="settings-item" onclick="privacyPolicy()">
+            <div class="settings-item-content">
+              <i class="fas fa-user-shield"></i>
+              <span>Privacy Policy</span>
+            </div>
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <button class="settings-item" onclick="aboutVYBE()">
+            <div class="settings-item-content">
+              <i class="fas fa-info-circle"></i>
+              <span>About VYBE</span>
+            </div>
+            <div class="settings-value">v2.1.0</div>
+          </button>
+          <button class="settings-item" onclick="checkForUpdates()">
+            <div class="settings-item-content">
+              <i class="fas fa-sync"></i>
+              <span>Check for Updates</span>
+            </div>
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <!-- Account Actions -->
+        <div class="settings-section">
+          <h4>Account Actions</h4>
+          <button class="settings-item" onclick="loginHistory()">
+            <div class="settings-item-content">
+              <i class="fas fa-history"></i>
+              <span>Login History</span>
+            </div>
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <button class="settings-item" onclick="exportData()">
+            <div class="settings-item-content">
+              <i class="fas fa-download"></i>
+              <span>Export Data</span>
+            </div>
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <button class="settings-item warning" onclick="deactivateAccount()">
+            <div class="settings-item-content">
+              <i class="fas fa-pause-circle"></i>
+              <span>Deactivate Account</span>
+            </div>
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <button class="settings-item danger" onclick="deleteAccount()">
+            <div class="settings-item-content">
+              <i class="fas fa-trash-alt"></i>
+              <span>Delete Account</span>
+            </div>
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <button class="settings-item logout-btn" onclick="logout()">
+            <div class="settings-item-content">
+              <i class="fas fa-sign-out-alt"></i>
+              <span>Log Out</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── OVERLAY: Creator Stats ── -->
+    <div class="page-overlay hidden" id="page-stats">
+      <div class="ol-header"><button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <h2>Creator Dashboard</h2>
+      </div>
+      <div id="stats-body" class="stats-body"></div>
+    </div>
+
+    <!-- ── OVERLAY: Following ── -->
+    <div class="page-overlay hidden" id="page-following">
+      <div class="ol-header">
+        <button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <h2>Following</h2>
+        <div class="header-filter" onclick="showToast('🎬 Showing followed creators')"><i class="fas fa-sliders-h"></i>
+        </div>
+      </div>
+      <div id="following-body" class="following-body">
+        <div class="feed-section">
+          <p style="text-align:center;color:var(--txt3);padding:24px;">Loading content from creators you follow...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── OVERLAY: Trending ── -->
+    <div class="page-overlay hidden" id="page-trending">
+      <div class="ol-header">
+        <button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <h2>🔥 Trending Now</h2>
+        <div class="header-tabs">
+          <button class="mini-tab active" onclick="filterTrending(this,'all')">All</button>
+          <button class="mini-tab" onclick="filterTrending(this,'music')">Music</button>
+          <button class="mini-tab" onclick="filterTrending(this,'dance')">Dance</button>
+          <button class="mini-tab" onclick="filterTrending(this,'comedy')">Comedy</button>
+        </div>
+      </div>
+      <div id="trending-body" class="trending-body">
+        <div class="trend-item" onclick="showToast('▶️ Playing: #FYP content')">
+          <div class="trend-rank">🔥 #1</div>
+          <div class="trend-content">
+            <div class="trend-title">#FYP</div>
+            <div class="trend-stat">12.4M posts • 8.2B views</div>
+          </div>
+        </div>
+        <div class="trend-item" onclick="showToast('▶️ Playing: #Viral content')">
+          <div class="trend-rank">🔥 #2</div>
+          <div class="trend-content">
+            <div class="trend-title">#Viral</div>
+            <div class="trend-stat">8.9M posts • 6.1B views</div>
+          </div>
+        </div>
+        <div class="trend-item" onclick="showToast('▶️ Playing: #Aesthetic content')">
+          <div class="trend-rank">⭐ #3</div>
+          <div class="trend-content">
+            <div class="trend-title">#Aesthetic</div>
+            <div class="trend-stat">5.2M posts • 3.8B views</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── OVERLAY: My Likes ── -->
+    <div class="page-overlay hidden" id="page-likes">
+      <div class="ol-header">
+        <button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <h2>❤️ My Likes</h2>
+        <div class="header-count" id="likes-count">0 liked</div>
+      </div>
+      <div id="likes-body" class="likes-body">
+        <div class="empty-state">
+          <div class="empty-icon">❤️</div>
+          <div class="empty-title">No likes yet</div>
+          <div class="empty-subtitle">Videos you like will appear here</div>
+          <button class="btn-primary" onclick="goPage('home')" style="margin-top:16px;">Explore Videos</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── OVERLAY: Watch Later ── -->
+    <div class="page-overlay hidden" id="page-watch-later">
+      <div class="ol-header">
+        <button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <h2>⏰ Watch Later</h2>
+        <div class="header-count" id="watch-later-count">0 saved</div>
+      </div>
+      <div id="watch-later-body" class="watch-later-body">
+        <div class="empty-state">
+          <div class="empty-icon">⏰</div>
+          <div class="empty-title">Nothing saved yet</div>
+          <div class="empty-subtitle">Save videos to watch them later</div>
+          <button class="btn-primary" onclick="goPage('home')" style="margin-top:16px;">Browse Videos</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── OVERLAY: Shop ── -->
+    <div class="page-overlay hidden" id="page-shop">
+      <div class="ol-header">
+        <button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <h2>🛍️ Shop</h2>
+        <div class="header-search">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Search products..." onchange="showToast('🔍 Searching...')" />
+        </div>
+      </div>
+      <div id="shop-body" class="shop-body">
+        <div class="shop-categories">
+          <button class="shop-cat-btn active" onclick="filterShop(this,'all')">All</button>
+          <button class="shop-cat-btn" onclick="filterShop(this,'merch')">Merch</button>
+          <button class="shop-cat-btn" onclick="filterShop(this,'gifts')">Gifts</button>
+          <button class="shop-cat-btn" onclick="filterShop(this,'filters')">Filters</button>
+        </div>
+        <div class="shop-grid">
+          <div class="product-card" onclick="showToast('🎁 Added to cart')">
+            <div class="product-img">👕</div>
+            <div class="product-name">VYBE T-Shirt</div>
+            <div class="product-price">$24.99</div>
+            <div class="product-rating">⭐ 4.8 (120)</div>
+          </div>
+          <div class="product-card" onclick="showToast('🎁 Added to cart')">
+            <div class="product-img">🧢</div>
+            <div class="product-name">VYBE Cap</div>
+            <div class="product-price">$19.99</div>
+            <div class="product-rating">⭐ 4.9 (89)</div>
+          </div>
+          <div class="product-card" onclick="showToast('🎁 Added to cart')">
+            <div class="product-img">🎮</div>
+            <div class="product-name">Exclusive Filter Pack</div>
+            <div class="product-price">$4.99</div>
+            <div class="product-rating">⭐ 5.0 (234)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── OVERLAY: Analytics ── -->
+    <div class="page-overlay hidden" id="page-analytics">
+      <div class="ol-header premium-header">
+        <button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <div class="analytics-header-center">
+          <h2>Analytics</h2>
+          <div class="analytics-tab-row">
+            <button class="atab active" onclick="switchAnalyticsTab(this,'overview')">Overview</button>
+            <button class="atab" onclick="switchAnalyticsTab(this,'content')">Content</button>
+            <button class="atab" onclick="switchAnalyticsTab(this,'audience')">Audience</button>
+            <button class="atab" onclick="switchAnalyticsTab(this,'revenue')">Revenue</button>
+          </div>
+        </div>
+        <div class="analytics-period-btn" onclick="showToast('📅 Period selector')">
+          <i class="fas fa-calendar-alt"></i> 30d
+        </div>
+      </div>
+
+      <div id="analytics-body" class="analytics-body premium-analytics">
+
+        <!-- ══ TAB: Overview ══ -->
+        <div class="atab-pane" id="atab-overview">
+
+          <!-- KPI Row -->
+          <div class="kpi-row">
+            <div class="kpi-card glass-card">
+              <div class="kpi-icon" style="--c:#00D4FF"><i class="fas fa-eye"></i></div>
+              <div class="kpi-info">
+                <span class="kpi-label">Total Views</span>
+                <span class="kpi-value">248.5K</span>
+                <span class="kpi-delta up"><i class="fas fa-caret-up"></i>12.4%</span>
+              </div>
+              <canvas class="sparkline-canvas" id="spark-views" width="60" height="32"></canvas>
+            </div>
+            <div class="kpi-card glass-card">
+              <div class="kpi-icon" style="--c:#FF2D78"><i class="fas fa-heart"></i></div>
+              <div class="kpi-info">
+                <span class="kpi-label">Likes</span>
+                <span class="kpi-value">18.2K</span>
+                <span class="kpi-delta up"><i class="fas fa-caret-up"></i>8.9%</span>
+              </div>
+              <canvas class="sparkline-canvas" id="spark-likes" width="60" height="32"></canvas>
+            </div>
+            <div class="kpi-card glass-card">
+              <div class="kpi-icon" style="--c:#00D97E"><i class="fas fa-user-plus"></i></div>
+              <div class="kpi-info">
+                <span class="kpi-label">Followers</span>
+                <span class="kpi-value">1,240</span>
+                <span class="kpi-delta up"><i class="fas fa-caret-up"></i>15.2%</span>
+              </div>
+              <canvas class="sparkline-canvas" id="spark-followers" width="60" height="32"></canvas>
+            </div>
+            <div class="kpi-card glass-card">
+              <div class="kpi-icon" style="--c:#FFD60A"><i class="fas fa-coins"></i></div>
+              <div class="kpi-info">
+                <span class="kpi-label">Revenue</span>
+                <span class="kpi-value">$24.5K</span>
+                <span class="kpi-delta up"><i class="fas fa-caret-up"></i>18.4%</span>
+              </div>
+              <canvas class="sparkline-canvas" id="spark-revenue" width="60" height="32"></canvas>
+            </div>
+          </div>
+
+          <!-- Main line chart: Views over time -->
+          <div class="chart-card glass-card">
+            <div class="chart-card-header">
+              <div>
+                <div class="chart-title">Views Over Time</div>
+                <div class="chart-subtitle">Daily view count this month</div>
+              </div>
+              <div class="chart-legend-row">
+                <span class="cleg" style="--lc:#00D4FF">Views</span>
+                <span class="cleg" style="--lc:#FF2D78">Likes</span>
+              </div>
+            </div>
+            <div class="chart-wrap" style="height:200px">
+              <canvas id="chart-views-line"></canvas>
+            </div>
+          </div>
+
+          <!-- Revenue bar chart -->
+          <div class="chart-card glass-card">
+            <div class="chart-card-header">
+              <div>
+                <div class="chart-title">Weekly Revenue</div>
+                <div class="chart-subtitle">Earnings breakdown by day</div>
+              </div>
+              <div class="kpi-delta up" style="font-size:13px"><i class="fas fa-caret-up"></i>$3,120 this week</div>
+            </div>
+            <div class="chart-wrap" style="height:180px">
+              <canvas id="chart-revenue-bar"></canvas>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ══ TAB: Content ══ -->
+        <div class="atab-pane hidden" id="atab-content">
+
+          <!-- Content type donut -->
+          <div class="charts-two-col">
+            <div class="chart-card glass-card">
+              <div class="chart-card-header">
+                <div class="chart-title">Content Mix</div>
+              </div>
+              <div class="chart-wrap" style="height:180px">
+                <canvas id="chart-content-donut"></canvas>
+              </div>
+              <div class="donut-legend">
+                <span><span class="dl-dot" style="background:#FF2D78"></span>Videos 54%</span>
+                <span><span class="dl-dot" style="background:#00D4FF"></span>Shorts 28%</span>
+                <span><span class="dl-dot" style="background:#FFD60A"></span>Reels 18%</span>
+              </div>
+            </div>
+            <div class="chart-card glass-card">
+              <div class="chart-card-header">
+                <div class="chart-title">Engagement Rate</div>
+              </div>
+              <div class="chart-wrap" style="height:180px">
+                <canvas id="chart-eng-radar"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top posts list -->
+          <div class="chart-card glass-card">
+            <div class="chart-card-header">
+              <div class="chart-title">Top Performing Posts</div>
+              <button class="view-all-btn" onclick="showToast('🔍 All posts')">View All</button>
+            </div>
+            <div class="top-posts-list">
+              <div class="premium-post-card" onclick="showToast('📊 Post metrics')">
+                <div class="post-rank-badge">1</div>
+                <img src="https://picsum.photos/id/10/80/80" class="post-thumb-img" alt="post" />
+                <div class="post-info">
+                  <div class="post-title">Epic Sunset Time-lapse</div>
+                  <div class="post-metrics">
+                    <span><i class="fas fa-play"></i> 142K</span>
+                    <span><i class="fas fa-heart"></i> 8.4K</span>
+                    <span><i class="fas fa-comment"></i> 1.2K</span>
+                  </div>
+                </div>
+                <div class="post-eng-badge" style="--ec:#00D97E">98%</div>
+              </div>
+              <div class="premium-post-card" onclick="showToast('📊 Post metrics')">
+                <div class="post-rank-badge">2</div>
+                <img src="https://picsum.photos/id/20/80/80" class="post-thumb-img" alt="post" />
+                <div class="post-info">
+                  <div class="post-title">Behind The Scenes VLOG</div>
+                  <div class="post-metrics">
+                    <span><i class="fas fa-play"></i> 98K</span>
+                    <span><i class="fas fa-heart"></i> 5.1K</span>
+                    <span><i class="fas fa-comment"></i> 800</span>
+                  </div>
+                </div>
+                <div class="post-eng-badge" style="--ec:#FFD60A">92%</div>
+              </div>
+              <div class="premium-post-card" onclick="showToast('📊 Post metrics')">
+                <div class="post-rank-badge">3</div>
+                <img src="https://picsum.photos/id/30/80/80" class="post-thumb-img" alt="post" />
+                <div class="post-info">
+                  <div class="post-title">Morning Routine 2024</div>
+                  <div class="post-metrics">
+                    <span><i class="fas fa-play"></i> 74K</span>
+                    <span><i class="fas fa-heart"></i> 3.8K</span>
+                    <span><i class="fas fa-comment"></i> 540</span>
+                  </div>
+                </div>
+                <div class="post-eng-badge" style="--ec:#00D4FF">86%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Post frequency bar chart -->
+          <div class="chart-card glass-card">
+            <div class="chart-card-header">
+              <div class="chart-title">Posts Per Day (Last 2 Weeks)</div>
+            </div>
+            <div class="chart-wrap" style="height:160px">
+              <canvas id="chart-post-freq"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ TAB: Audience ══ -->
+        <div class="atab-pane hidden" id="atab-audience">
+
+          <div class="charts-two-col">
+            <!-- Gender pie -->
+            <div class="chart-card glass-card">
+              <div class="chart-card-header">
+                <div class="chart-title">Gender Split</div>
+              </div>
+              <div class="chart-wrap" style="height:160px">
+                <canvas id="chart-gender-pie"></canvas>
+              </div>
+              <div class="donut-legend">
+                <span><span class="dl-dot" style="background:#FF2D78"></span>Female 65%</span>
+                <span><span class="dl-dot" style="background:#00D4FF"></span>Male 35%</span>
+              </div>
+            </div>
+
+            <!-- Age group horizontal bar -->
+            <div class="chart-card glass-card">
+              <div class="chart-card-header">
+                <div class="chart-title">Age Groups</div>
+              </div>
+              <div class="chart-wrap" style="height:160px">
+                <canvas id="chart-age-bar"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top locations progress bars -->
+          <div class="chart-card glass-card">
+            <div class="chart-card-header">
+              <div class="chart-title">Top Locations</div>
+            </div>
+            <div class="location-list">
+              <div class="loc-item">
+                <div class="loc-head"><span>🇺🇸 United States</span><span>42%</span></div>
+                <div class="loc-bar">
+                  <div class="fill" style="width:42%;background:linear-gradient(90deg,#FF2D78,#ff6fa3)"></div>
+                </div>
+              </div>
+              <div class="loc-item">
+                <div class="loc-head"><span>🇬🇧 United Kingdom</span><span>18%</span></div>
+                <div class="loc-bar">
+                  <div class="fill" style="width:18%;background:linear-gradient(90deg,#00D4FF,#66e4ff)"></div>
+                </div>
+              </div>
+              <div class="loc-item">
+                <div class="loc-head"><span>🇨🇦 Canada</span><span>12%</span></div>
+                <div class="loc-bar">
+                  <div class="fill" style="width:12%;background:linear-gradient(90deg,#FFD60A,#ffe878)"></div>
+                </div>
+              </div>
+              <div class="loc-item">
+                <div class="loc-head"><span>🇳🇬 Nigeria</span><span>9%</span></div>
+                <div class="loc-bar">
+                  <div class="fill" style="width:9%;background:linear-gradient(90deg,#00D97E,#4dffa6)"></div>
+                </div>
+              </div>
+              <div class="loc-item">
+                <div class="loc-head"><span>🇦🇺 Australia</span><span>7%</span></div>
+                <div class="loc-bar">
+                  <div class="fill" style="width:7%;background:linear-gradient(90deg,#a78bfa,#c4b5fd)"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Activity heatmap-style -->
+          <div class="chart-card glass-card">
+            <div class="chart-card-header">
+              <div class="chart-title">Audience Active Hours</div>
+              <div class="chart-subtitle">When your fans are online</div>
+            </div>
+            <div class="chart-wrap" style="height:160px">
+              <canvas id="chart-active-hours"></canvas>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ══ TAB: Revenue ══ -->
+        <div class="atab-pane hidden" id="atab-revenue">
+
+          <!-- Revenue KPIs -->
+          <div class="rev-kpi-row">
+            <div class="rev-kpi glass-card">
+              <i class="fas fa-dollar-sign rev-kpi-icon" style="color:#FFD60A"></i>
+              <div class="rev-kpi-val">$24,592</div>
+              <div class="rev-kpi-lbl">Total Revenue</div>
+            </div>
+            <div class="rev-kpi glass-card">
+              <i class="fas fa-hand-holding-dollar rev-kpi-icon" style="color:#00D97E"></i>
+              <div class="rev-kpi-val">$8,240</div>
+              <div class="rev-kpi-lbl">Subscriptions</div>
+            </div>
+            <div class="rev-kpi glass-card">
+              <i class="fas fa-gift rev-kpi-icon" style="color:#FF2D78"></i>
+              <div class="rev-kpi-val">$3,820</div>
+              <div class="rev-kpi-lbl">Gifts</div>
+            </div>
+          </div>
+
+          <!-- Revenue doughnut breakdown -->
+          <div class="chart-card glass-card">
+            <div class="chart-card-header">
+              <div class="chart-title">Revenue Sources</div>
+              <div class="chart-subtitle">Breakdown by category</div>
+            </div>
+            <div class="chart-wrap" style="height:200px">
+              <canvas id="chart-rev-donut"></canvas>
+            </div>
+            <div class="donut-legend">
+              <span><span class="dl-dot" style="background:#FF2D78"></span>Tips 42%</span>
+              <span><span class="dl-dot" style="background:#FFD60A"></span>Subs 34%</span>
+              <span><span class="dl-dot" style="background:#00D97E"></span>Gifts 16%</span>
+              <span><span class="dl-dot" style="background:#00D4FF"></span>Ads 8%</span>
+            </div>
+          </div>
+
+          <!-- Monthly revenue line -->
+          <div class="chart-card glass-card">
+            <div class="chart-card-header">
+              <div class="chart-title">Monthly Revenue Trend</div>
+              <div class="chart-subtitle">Last 12 months</div>
+            </div>
+            <div class="chart-wrap" style="height:200px">
+              <canvas id="chart-rev-monthly"></canvas>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── OVERLAY: Wallet ── -->
+    <div class="page-overlay hidden" id="page-wallet">
+      <div class="ol-header">
+        <button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <h2>💰 Wallet</h2>
+        <button class="header-action" onclick="showToast('⚙️ Wallet settings')"><i class="fas fa-gear"></i></button>
+      </div>
+      <div id="wallet-body" class="wallet-body">
+        <div class="wallet-balance">
+          <div class="balance-label">Available Balance</div>
+          <div class="balance-amount">$1,240.50</div>
+          <div class="balance-sub">0.55 BTC • 1,250 VYBE Tokens</div>
+          <button class="btn-primary" onclick="showToast('💸 Withdraw initiated')" style="margin-top:12px;">Withdraw
+            Funds</button>
+        </div>
+        <div class="wallet-section">
+          <h4>Quick Actions</h4>
+          <div class="wallet-actions">
+            <button class="wallet-action-btn" onclick="showToast('💳 Adding payment method')">
+              <i class="fas fa-credit-card"></i>
+              <span>Add Card</span>
+            </button>
+            <button class="wallet-action-btn" onclick="showToast('🤝 Requesting payment')">
+              <i class="fas fa-hand-holding-dollar"></i>
+              <span>Request Money</span>
+            </button>
+            <button class="wallet-action-btn" onclick="showToast('📤 Sending money')">
+              <i class="fas fa-arrow-right"></i>
+              <span>Send Money</span>
+            </button>
+          </div>
+        </div>
+        <div class="transaction-history">
+          <h4>Recent Transactions</h4>
+          <div class="transaction" onclick="showToast('📋 Transaction details')">
+            <div class="txn-icon positive">✓</div>
+            <div class="txn-info">
+              <div class="txn-title">Earnings from videos</div>
+              <div class="txn-date">Today, 2:34 PM</div>
+            </div>
+            <div class="txn-amount positive">+$125.50</div>
+          </div>
+          <div class="transaction" onclick="showToast('📋 Transaction details')">
+            <div class="txn-icon">💳</div>
+            <div class="txn-info">
+              <div class="txn-title">Withdrawal</div>
+              <div class="txn-date">Yesterday</div>
+            </div>
+            <div class="txn-amount negative">-$500.00</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── OVERLAY: Help & Support ── -->
+    <div class="page-overlay hidden" id="page-help">
+      <div class="ol-header">
+        <button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <h2>❓ Help & Support</h2>
+      </div>
+      <div id="help-body" class="help-body">
+        <div class="help-search">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Search help articles..." onchange="showToast('🔍 Searching...')" />
+        </div>
+        <div class="help-sections">
+          <div class="help-category" onclick="showToast('📖 Opening FAQ')">
+            <div class="help-icon">❓</div>
+            <div class="help-title">FAQ</div>
+            <div class="help-sub">Common questions answered</div>
+          </div>
+          <div class="help-category" onclick="showToast('📱 Opening Getting Started')">
+            <div class="help-icon">🚀</div>
+            <div class="help-title">Getting Started</div>
+            <div class="help-sub">Guide for new users</div>
+          </div>
+          <div class="help-category" onclick="showToast('🎨 Opening Creator Tools')">
+            <div class="help-icon">🎬</div>
+            <div class="help-title">Creator Tools</div>
+            <div class="help-sub">Tips for content creators</div>
+          </div>
+          <div class="help-category" onclick="showToast('🐛 Opening Report Bug')">
+            <div class="help-icon">🐛</div>
+            <div class="help-title">Report a Bug</div>
+            <div class="help-sub">Help us improve</div>
+          </div>
+          <div class="help-category" onclick="showToast('💬 Opening Contact Support')">
+            <div class="help-icon">💬</div>
+            <div class="help-title">Contact Support</div>
+            <div class="help-sub">Email our support team</div>
+          </div>
+          <div class="help-category" onclick="showToast('📋 Opening Community Guidelines')">
+            <div class="help-icon">📋</div>
+            <div class="help-title">Community Guidelines</div>
+            <div class="help-sub">Rules and policies</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── OVERLAY: Logout ── -->
+    <div class="page-overlay hidden" id="page-logout">
+      <div class="ol-header">
+        <button class="back-btn" onclick="closePage()"><i class="fas fa-arrow-left"></i></button>
+        <h2>🚪 Logout</h2>
+      </div>
+      <div class="logout-body">
+        <div class="logout-container">
+          <div class="logout-icon">🚪</div>
+          <h3 class="logout-title">Leaving So Soon?</h3>
+          <p class="logout-message">You're about to logout of your VYBE account.</p>
+
+          <div class="logout-user-info">
+            <div class="logout-user-avatar" id="logout-user-avatar">🫵</div>
+            <div class="logout-user-details">
+              <div class="logout-user-name" id="logout-user-name">Your Name</div>
+              <div class="logout-user-handle" id="logout-user-handle">@username</div>
+            </div>
+          </div>
+
+          <div class="logout-options">
+            <label class="logout-option">
+              <input type="checkbox" id="remember-login" checked />
+              <span class="option-text">Remember this login</span>
+            </label>
+            <label class="logout-option">
+              <input type="checkbox" id="clear-data" />
+              <span class="option-text">Clear all local data</span>
+            </label>
+          </div>
+
+          <div class="logout-info-box">
+            <i class="fas fa-info-circle"></i>
+            <span>You'll need to login again to access your account</span>
+          </div>
+
+          <div class="logout-actions">
+            <button class="logout-btn-cancel" onclick="closePage()">Cancel</button>
+            <button class="logout-btn-confirm" onclick="confirmLogout()">Logout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── COMPOSE MODAL ── -->
+    <div class="backdrop hidden" id="compose-backdrop" onclick="closeCompose()"></div>
+    <div class="compose-modal hidden" id="compose-modal">
+      <div class="compose-header">
+        <button class="back-btn" onclick="closeCompose()"><i class="fas fa-times"></i></button>
+        <h3>New Post</h3>
+        <div class="compose-header-actions">
+          <button class="compose-visibility-btn" onclick="showToast('Everyone can see')"><i class="fas fa-globe"></i>
+            Everyone</button>
+          <button class="compose-post-btn" onclick="submitCompose()">Post</button>
+        </div>
+      </div>
+      <div class="compose-body">
+        <div class="compose-av">🫵</div>
+        <div class="compose-right">
+          <textarea class="compose-textarea" id="compose-text" placeholder="What's your vybe today?"></textarea>
+          <div class="compose-media-preview" id="compose-media-preview"></div>
+          <div class="compose-char-bar">
+            <div class="compose-char-fill" id="compose-char-fill"></div>
+          </div>
+          <div class="compose-char-count"><span id="compose-char-count">280</span> remaining</div>
+        </div>
+      </div>
+      <div class="compose-toolbar">
+        <button class="compose-tool-btn" onclick="showToast('📷 Add photo')"><i class="fas fa-image"
+            style="color:var(--cyan)"></i></button>
+        <button class="compose-tool-btn" onclick="showToast('🎥 Add video')"><i class="fas fa-video"
+            style="color:var(--pink)"></i></button>
+        <button class="compose-tool-btn" onclick="showToast('📊 Add poll')"><i class="fas fa-chart-bar"
+            style="color:var(--purple)"></i></button>
+        <button class="compose-tool-btn" onclick="showToast('🎵 Add sound')"><i class="fas fa-music"
+            style="color:var(--gold)"></i></button>
+        <button class="compose-tool-btn" onclick="showToast('😂 Emoji')"><i class="fas fa-smile"
+            style="color:var(--green)"></i></button>
+        <button class="compose-tool-btn" onclick="showToast('📍 Location')"><i class="fas fa-map-marker-alt"
+            style="color:#ff6b6b"></i></button>
+      </div>
+    </div>
+
+    <!-- ── Trending Right Panel ── -->
+    <div class="trending-panel" id="trending-panel">
+      <div class="trending-panel-inner" id="trending-panel-inner"></div>
+    </div>
+
+    <!-- ── Toast ── -->
+    <div class="toast hidden" id="toast"></div>
+
+    <!-- AI BOT INTEGRATION -->
+    <div class="ai-bot-container hidden" id="ai-bot-container">
+      <div class="bot-profile-mini">
+        <div class="bot-avatar-wrap">
+          <div class="bot-avatar"></div>
+          <div class="bot-status-dot"></div>
+        </div>
+        <div class="bot-info">
+          <div class="bot-name" id="botName">Nova AI</div>
+          <div class="bot-status" id="botStatus">Online • Thinking...</div>
+        </div>
+        <button class="close-bot-btn" onclick="toggleAIBot(false)"><i class="fas fa-times"></i></button>
+      </div>
+      <div id="ai-chat-body" class="ai-chat-body"></div>
+      <div class="ai-input-row">
+        <input id="ai-input" placeholder="Talk to your AI..." onkeydown="if(event.key==='Enter')sendBotMsg()" />
+        <button onclick="sendBotMsg()"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </div><!-- #main-app -->
+
+  <script src="app.js"></script>
+  <script src="features.js"></script>
+  <script src="sidebar.js"></script>
+  <script src="token.js"></script>
+  <script src="pwa.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script>
+    // ══════════════════════════════════════
+    // ANALYTICS DASHBOARD — Chart.js engine
+    // ══════════════════════════════════════
+
+    let analyticsChartsInit = false;
+
+    // Override goPage to init charts when analytics opens
+    const _origGoPage = window.goPage;
+    window.goPage = function (page) {
+      if (_origGoPage) _origGoPage(page);
+      if (page === 'analytics') {
+        setTimeout(() => initAnalyticsCharts(), 80);
+      }
+    };
+
+    function switchAnalyticsTab(btn, tab) {
+      document.querySelectorAll('.atab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.atab-pane').forEach(p => p.classList.add('hidden'));
+      const pane = document.getElementById('atab-' + tab);
+      if (pane) pane.classList.remove('hidden');
+      // lazy-init charts when tab first opens
+      setTimeout(() => initTabCharts(tab), 60);
+    }
+
+    const CHART_DEFAULTS = {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 900, easing: 'easeInOutQuart' },
+      plugins: { legend: { display: false }, tooltip: { enabled: true, mode: 'index', intersect: false } }
+    };
+
+    function getGridColor() {
+      return 'rgba(255,255,255,0.06)';
+    }
+    function getTextColor() {
+      return 'rgba(255,255,255,0.4)';
+    }
+
+    const registeredCharts = {};
+
+    function makeChart(id, config) {
+      const canvas = document.getElementById(id);
+      if (!canvas) return;
+      if (registeredCharts[id]) { registeredCharts[id].destroy(); }
+      registeredCharts[id] = new Chart(canvas, config);
+    }
+
+    function initAnalyticsCharts() {
+      initTabCharts('overview');
+    }
+
+    function initTabCharts(tab) {
+      if (tab === 'overview') { buildOverviewCharts(); }
+      else if (tab === 'content') { buildContentCharts(); }
+      else if (tab === 'audience') { buildAudienceCharts(); }
+      else if (tab === 'revenue') { buildRevenueCharts(); }
+    }
+
+    // ── SPARKLINES ──
+    function buildSparkline(id, data, color) {
+      makeChart(id, {
+        type: 'line',
+        data: {
+          labels: data.map((_, i) => i),
+          datasets: [{
+            data, borderColor: color, borderWidth: 2, pointRadius: 0,
+            fill: true,
+            backgroundColor: (ctx) => {
+              const g = ctx.chart.ctx.createLinearGradient(0, 0, 0, 32);
+              g.addColorStop(0, color + '55');
+              g.addColorStop(1, color + '00');
+              return g;
+            },
+            tension: 0.4
+          }]
+        },
+        options: { ...CHART_DEFAULTS, scales: { x: { display: false }, y: { display: false } }, plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+      });
+    }
+
+    function buildOverviewCharts() {
+      buildSparkline('spark-views', [30, 42, 28, 55, 48, 72, 65, 80, 74, 88, 92, 100], '#00D4FF');
+      buildSparkline('spark-likes', [12, 18, 14, 22, 20, 35, 28, 42, 38, 45, 40, 50], '#FF2D78');
+      buildSparkline('spark-followers', [5, 8, 6, 10, 12, 18, 15, 22, 20, 28, 24, 32], '#00D97E');
+      buildSparkline('spark-revenue', [800, 1200, 900, 1600, 1400, 2100, 1800, 2400, 2100, 2800, 2400, 3100], '#FFD60A');
+
+      // ── Views + Likes multi-line chart ──
+      const days = ['Apr 1', 'Apr 3', 'Apr 5', 'Apr 7', 'Apr 9', 'Apr 11', 'Apr 13', 'Apr 15', 'Apr 17', 'Apr 19', 'Apr 21', 'Apr 23', 'Apr 25', 'Apr 27'];
+      makeChart('chart-views-line', {
+        type: 'line',
+        data: {
+          labels: days,
+          datasets: [
+            {
+              label: 'Views',
+              data: [8200, 9400, 7800, 11200, 10400, 14800, 13200, 16500, 15800, 19200, 18000, 21400, 20800, 24500],
+              borderColor: '#00D4FF', borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5,
+              fill: true,
+              backgroundColor: (ctx) => {
+                const g = ctx.chart.ctx.createLinearGradient(0, 0, 0, 200);
+                g.addColorStop(0, 'rgba(0,212,255,0.25)'); g.addColorStop(1, 'rgba(0,212,255,0)'); return g;
+              }, tension: 0.45
+            },
+            {
+              label: 'Likes',
+              data: [620, 710, 580, 840, 780, 1100, 980, 1240, 1180, 1440, 1350, 1600, 1550, 1820],
+              borderColor: '#FF2D78', borderWidth: 2, borderDash: [5, 3], pointRadius: 0, pointHoverRadius: 4,
+              fill: false, tension: 0.45
+            }
+          ]
+        },
+        options: {
+          ...CHART_DEFAULTS,
+          scales: {
+            x: { grid: { color: getGridColor() }, ticks: { color: getTextColor(), maxTicksLimit: 7, font: { size: 10 } } },
+            y: { grid: { color: getGridColor() }, ticks: { color: getTextColor(), font: { size: 10 } }, beginAtZero: true }
+          }
+        }
+      });
+
+      // ── Weekly Revenue Bar ──
+      makeChart('chart-revenue-bar', {
+        type: 'bar',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          datasets: [{
+            label: 'Revenue ($)',
+            data: [320, 480, 290, 640, 520, 880, 770],
+            backgroundColor: [
+              'rgba(255,45,120,0.7)', 'rgba(0,212,255,0.7)', 'rgba(255,45,120,0.5)',
+              'rgba(255,214,10,0.8)', 'rgba(0,217,126,0.7)', 'rgba(255,45,120,0.9)', 'rgba(0,212,255,0.9)'
+            ],
+            borderRadius: 8, borderSkipped: false
+          }]
+        },
+        options: {
+          ...CHART_DEFAULTS,
+          scales: {
+            x: { grid: { display: false }, ticks: { color: getTextColor(), font: { size: 10 } } },
+            y: { grid: { color: getGridColor() }, ticks: { color: getTextColor(), font: { size: 10 } }, beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    function buildContentCharts() {
+      // ── Content Mix Donut ──
+      makeChart('chart-content-donut', {
+        type: 'doughnut',
+        data: {
+          labels: ['Videos', 'Shorts', 'Reels'],
+          datasets: [{
+            data: [54, 28, 18],
+            backgroundColor: ['#FF2D78', '#00D4FF', '#FFD60A'],
+            hoverBackgroundColor: ['#ff6fa3', '#66e4ff', '#ffe878'],
+            borderWidth: 0, hoverOffset: 8, cutout: '68%'
+          }]
+        },
+        options: { ...CHART_DEFAULTS, plugins: { legend: { display: false } } }
+      });
+
+      // ── Engagement Radar ──
+      makeChart('chart-eng-radar', {
+        type: 'radar',
+        data: {
+          labels: ['Likes', 'Comments', 'Shares', 'Saves', 'Watch%', 'Clicks'],
+          datasets: [{
+            label: 'Engagement',
+            data: [88, 72, 65, 80, 92, 70],
+            backgroundColor: 'rgba(255,45,120,0.15)',
+            borderColor: '#FF2D78', borderWidth: 2,
+            pointBackgroundColor: '#FF2D78', pointRadius: 4
+          }, {
+            label: 'Avg Creator',
+            data: [55, 45, 40, 50, 60, 48],
+            backgroundColor: 'rgba(0,212,255,0.08)',
+            borderColor: 'rgba(0,212,255,0.5)', borderWidth: 1.5,
+            pointBackgroundColor: '#00D4FF', pointRadius: 3
+          }]
+        },
+        options: {
+          ...CHART_DEFAULTS,
+          scales: {
+            r: {
+              grid: { color: 'rgba(255,255,255,0.08)' },
+              angleLines: { color: 'rgba(255,255,255,0.06)' },
+              pointLabels: { color: getTextColor(), font: { size: 9 } },
+              ticks: { display: false }, suggestedMin: 0, suggestedMax: 100
+            }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // ── Post Frequency Bar ──
+      const labels14 = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); return d.toLocaleDateString('en', { month: 'short', day: 'numeric' }); });
+      makeChart('chart-post-freq', {
+        type: 'bar',
+        data: {
+          labels: labels14,
+          datasets: [{
+            label: 'Posts',
+            data: [2, 1, 3, 0, 2, 1, 4, 2, 1, 3, 2, 0, 3, 2],
+            backgroundColor: 'rgba(0,212,255,0.6)',
+            borderColor: '#00D4FF', borderWidth: 1,
+            borderRadius: 6, borderSkipped: false
+          }]
+        },
+        options: {
+          ...CHART_DEFAULTS,
+          scales: {
+            x: { grid: { display: false }, ticks: { color: getTextColor(), font: { size: 9 }, maxTicksLimit: 7 } },
+            y: { grid: { color: getGridColor() }, ticks: { color: getTextColor(), font: { size: 10 }, stepSize: 1 }, beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    function buildAudienceCharts() {
+      // ── Gender Pie ──
+      makeChart('chart-gender-pie', {
+        type: 'pie',
+        data: {
+          labels: ['Female', 'Male'],
+          datasets: [{
+            data: [65, 35],
+            backgroundColor: ['#FF2D78', '#00D4FF'],
+            borderWidth: 0, hoverOffset: 6
+          }]
+        },
+        options: { ...CHART_DEFAULTS, plugins: { legend: { display: false } } }
+      });
+
+      // ── Age Groups Horizontal Bar ──
+      makeChart('chart-age-bar', {
+        type: 'bar',
+        data: {
+          labels: ['13-17', '18-24', '25-34', '35-44', '45+'],
+          datasets: [{
+            label: 'Audience %',
+            data: [8, 42, 30, 13, 7],
+            backgroundColor: ['rgba(255,214,10,0.75)', 'rgba(255,45,120,0.85)', 'rgba(0,212,255,0.75)', 'rgba(0,217,126,0.7)', 'rgba(167,139,250,0.7)'],
+            borderRadius: 6, borderSkipped: false
+          }]
+        },
+        options: {
+          ...CHART_DEFAULTS,
+          indexAxis: 'y',
+          scales: {
+            x: { grid: { color: getGridColor() }, ticks: { color: getTextColor(), font: { size: 10 } }, beginAtZero: true },
+            y: { grid: { display: false }, ticks: { color: getTextColor(), font: { size: 10 } } }
+          }
+        }
+      });
+
+      // ── Active Hours Line ──
+      const hours = Array.from({ length: 24 }, (_, i) => i % 3 === 0 ? (i < 12 ? `${i || 12}AM` : `${i === 12 ? 12 : i - 12}PM`) : '');
+      makeChart('chart-active-hours', {
+        type: 'line',
+        data: {
+          labels: hours,
+          datasets: [{
+            label: 'Activity',
+            data: [5, 3, 2, 1, 1, 2, 8, 18, 24, 22, 20, 26, 30, 28, 32, 35, 42, 48, 52, 45, 38, 28, 18, 10],
+            borderColor: '#FFD60A', borderWidth: 2.5,
+            fill: true,
+            backgroundColor: (ctx) => {
+              const g = ctx.chart.ctx.createLinearGradient(0, 0, 0, 160);
+              g.addColorStop(0, 'rgba(255,214,10,0.35)'); g.addColorStop(1, 'rgba(255,214,10,0)'); return g;
+            },
+            pointRadius: 0, pointHoverRadius: 4, tension: 0.5
+          }]
+        },
+        options: {
+          ...CHART_DEFAULTS,
+          scales: {
+            x: { grid: { color: getGridColor() }, ticks: { color: getTextColor(), font: { size: 9 } } },
+            y: { grid: { color: getGridColor() }, ticks: { color: getTextColor(), font: { size: 9 } }, beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    function buildRevenueCharts() {
+      // ── Revenue Sources Doughnut ──
+      makeChart('chart-rev-donut', {
+        type: 'doughnut',
+        data: {
+          labels: ['Tips', 'Subscriptions', 'Gifts', 'Ads'],
+          datasets: [{
+            data: [42, 34, 16, 8],
+            backgroundColor: ['#FF2D78', '#FFD60A', '#00D97E', '#00D4FF'],
+            borderWidth: 0, hoverOffset: 10, cutout: '62%'
+          }]
+        },
+        options: { ...CHART_DEFAULTS, plugins: { legend: { display: false } } }
+      });
+
+      // ── Monthly Revenue Line ──
+      const months = ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'];
+      makeChart('chart-rev-monthly', {
+        type: 'line',
+        data: {
+          labels: months,
+          datasets: [{
+            label: 'Revenue ($)',
+            data: [8400, 9200, 7800, 10500, 11200, 13400, 12800, 15200, 14600, 17800, 16400, 24592],
+            borderColor: '#FFD60A', borderWidth: 2.5,
+            fill: true,
+            backgroundColor: (ctx) => {
+              const g = ctx.chart.ctx.createLinearGradient(0, 0, 0, 200);
+              g.addColorStop(0, 'rgba(255,214,10,0.3)'); g.addColorStop(1, 'rgba(255,214,10,0)'); return g;
+            },
+            pointBackgroundColor: '#FFD60A', pointRadius: 4, pointHoverRadius: 7,
+            tension: 0.45
+          }]
+        },
+        options: {
+          ...CHART_DEFAULTS,
+          scales: {
+            x: { grid: { color: getGridColor() }, ticks: { color: getTextColor(), font: { size: 10 } } },
+            y: { grid: { color: getGridColor() }, ticks: { color: getTextColor(), font: { size: 10 } }, beginAtZero: true }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+
+</html>

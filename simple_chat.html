@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VYBE Simple Chat Prototype</title>
+<style>
+  body { font-family: 'Inter', Arial, sans-serif; background: #050505; color: white; display: flex; height: 100vh; margin: 0; align-items: center; justify-content: center; }
+  .chat-container {
+    width: 380px;
+    height: 600px;
+    background: #121212;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    overflow: hidden;
+  }
+  .chat-header {
+    background: linear-gradient(135deg, #ff2d78, #a200ff);
+    color: white;
+    padding: 20px;
+    font-weight: 800;
+    font-size: 18px;
+    text-align: center;
+  }
+  .chat-messages {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    background: #0d0d0d;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .message {
+    padding: 12px 16px;
+    border-radius: 18px;
+    max-width: 80%;
+    word-wrap: break-word;
+    font-size: 14px;
+    line-height: 1.5;
+    animation: msgPop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes msgPop { from { opacity: 0; transform: scale(0.9) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  .user-message {
+    background: #ff2d78;
+    color: white;
+    margin-left: auto;
+    border-bottom-right-radius: 4px;
+  }
+  .bot-message {
+    background: #1a1a1a;
+    color: rgba(255,255,255,0.8);
+    margin-right: auto;
+    border-bottom-left-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .chat-input {
+    display: flex;
+    background: #121212;
+    padding: 16px;
+    gap: 10px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .chat-input input {
+    flex: 1;
+    background: #1a1a1a;
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 12px 18px;
+    border-radius: 99px;
+    color: white;
+    outline: none;
+    font-size: 14px;
+  }
+  .chat-input button {
+    background: #a200ff;
+    color: white;
+    border: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s;
+  }
+  .chat-input button:hover { transform: scale(1.1); }
+</style>
+</head>
+<body>
+
+<div class="chat-container">
+  <div class="chat-header">VYBE Quick Chat</div>
+  <div class="chat-messages" id="messages">
+    <div class="message bot-message">Vibe with me! Type something below. 🚀</div>
+  </div>
+  <div class="chat-input">
+    <input type="text" id="messageInput" placeholder="Send a vibe..." />
+    <button onclick="sendMessage()">🚀</button>
+  </div>
+</div>
+
+<script>
+  const messagesDiv = document.getElementById('messages');
+  const input = document.getElementById('messageInput');
+
+  function sendMessage() {
+    const text = input.value.trim();
+    if (text === '') return;
+    
+    addMessage(text, 'user-message');
+    input.value = '';
+    
+    setTimeout(() => {
+      const responses = [
+        "That's high energy! ⚡",
+        "Keep the vibes going. 🔥",
+        "I'm feeling that output. 🛰️",
+        "Vybe detected. ✅",
+        "What's next on the agenda? 🎵"
+      ];
+      const reply = responses[Math.floor(Math.random() * responses.length)];
+      addMessage(reply, 'bot-message');
+    }, 800);
+  }
+
+  function addMessage(text, className) {
+    const msg = document.createElement('div');
+    msg.className = 'message ' + className;
+    msg.textContent = text;
+    messagesDiv.appendChild(msg);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }
+
+  input.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') sendMessage();
+  });
+</script>
+
+</body>
+</html>
